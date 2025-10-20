@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BDH-FitTracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        /* Login/Signup Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .auth-container {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #1a1a1a;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 450px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .form-container {
+            padding: 40px 30px;
+            transition: transform 0.6s ease-in-out;
+        }
+
+        .login-container {
+            transform: translateX(0);
+        }
+
+        .signup-container {
+            transform: translateX(100%);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #1a1a1a;
+            overflow-y: auto;
+        }
+
+        .container.active .login-container {
+            transform: translateX(-100%);
+        }
+
+        .container.active .signup-container {
+            transform: translateX(0);
+        }
+
+        h2 {
+            color: #ffffff;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px 15px;
+            background-color: #2d2d2d;
+            border: 2px solid #333;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ff7b00;
+            box-shadow: 0 0 0 2px rgba(255, 123, 0, 0.2);
+        }
+
+        label {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            color: #888;
+            pointer-events: none;
+            transition: all 0.3s;
+        }
+
+        input:focus + label,
+        input:not(:placeholder-shown) + label,
+        select:focus + label,
+        select:not([value=""]):valid + label {
+            top: -10px;
+            left: 10px;
+            font-size: 12px;
+            background-color: #1a1a1a;
+            padding: 0 5px;
+            color: #87ceeb;
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: #ff7b00;
+            border: none;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        .auth-btn:hover {
+            background-color: #ff9500;
+        }
+
+        .toggle-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            color: #87ceeb;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: underline;
+            width: auto;
+        }
+
+        .toggle-btn:hover {
+            color: #a6d9f0;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background-color: #444;
+        }
+
+        .divider span {
+            padding: 0 15px;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .social-login {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .facebook-btn {
+            background-color: #1877f2;
+            color: white;
+        }
+
+        .facebook-btn:hover {
+            background-color: #0d65d9;
+        }
+
+        .google-btn {
+            background-color: #ffffff;
+            color: #4285f4;
+            border: 2px solid #4285f4;
+        }
+
+        .google-btn:hover {
+            background-color: #f1f1f1;
+        }
+
+        .linkedin-btn {
+            background-color: #0077b5;
+            color: white;
+        }
+
+        .linkedin-btn:hover {
+            background-color: #006399;
+        }
+
+        .health-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .health-metrics .input-group {
+            margin-bottom: 0;
+        }
+
+        .units {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            color: #888;
+            pointer-events: none;
+        }
+
+        .message {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+            display: none;
+        }
+
+        .success {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+            border: 1px solid #4CAF50;
+        }
+
+        .error {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+            border: 1px solid #f44336;
+        }
+
+        .database-panel {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #2d2d2d;
+            border-radius: 8px;
+            border-left: 4px solid #87ceeb;
+        }
+
+        .database-panel h3 {
+            color: #87ceeb;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .database-panel p {
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        /* Dashboard Styles */
+        .dashboard {
+            display: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            min-height: 100vh;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f8fafc 100%);
+            color: #1e293b;
+        }
+
+        .card-hover { transition: all 0.25s ease; }
+        .card-hover:hover { transform: scale(1.03); }
+
+        .glass { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.04); }
+        .glass-light { background: rgba(255,255,255,0.8); backdrop-filter: blur(6px); border: 1px solid rgba(0,0,0,0.1); }
+
+        .error-message {
+            color: #f87171;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .input-error {
+            border-color: #f87171;
+            box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.1);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dark-mode-toggle {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #1e293b;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dark-mode-toggle.light {
+            background: #cbd5e1;
+        }
+
+        .dark-mode-toggle::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .dark-mode-toggle.light::after {
+            transform: translateX(30px);
+            background: #1e293b;
+        }
+
+        @media (max-width: 480px) {
+            .health-metrics {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login/Signup Section -->
+    <div id="auth-section" class="auth-container">
+        <div class="container" id="container">
+            <div class="form-container login-container">
+                <h2>Login to Your Account</h2>
+                <div id="loginMessage" class="message"></div>
+                <form id="loginForm">
+                    <div class="input-group">
+                        <input type="email" id="loginEmail" placeholder=" " required>
+                        <label for="loginEmail">Email</label>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" id="loginPassword" placeholder=" " required>
+                        <label for="loginPassword">Password</label>
+                    </div>
+                    <button type="submit" class="auth-btn">Login</button>
+                </form>
+                <div class="divider"><span>OR</span></div>
+                <div class="social-login">
+                    <button class="social-btn facebook-btn" id="facebookLogin" title="Login with Facebook">
+                        f
+                    </button>
+                    <button class="social-btn google-btn" id="googleLogin" title="Login with Google">
+                        G
+                    </button>
+                    <button class="social-btn linkedin-btn" id="linkedinLogin" title="Login with LinkedIn">
+                        in
+                    </button>
+                </div>
+                <div class="toggle-container">
+                    <button class="toggle-btn" id="showSignup">Don't have an account? Sign up</button>
+                </div>
+                
+                <div class="database-panel">
+                    <h3>Database Info</h3>
+                    <p>Users registered: <span id="userCount">0</span></p>
+                    <p>Last login: <span id="lastLogin">None</span></p>
+                </div>
+            </div>
+            
+            <div class="form-container signup-container">
+                <h2>Create Your Account</h2>
+                <div id="signupMessage" class="message"></div>
+                <form id="signupForm">
+                    <div class="input-group">
+                        <input type="text" id="signupName" placeholder=" " required>
+                        <label for="signupName">Full Name</label>
+                    </div>
+                    <div class="input-group">
+                        <input type="email" id="signupEmail" placeholder=" " required>
+                        <label for="signupEmail">Email</label>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" id="signupPassword" placeholder=" " required>
+                        <label for="signupPassword">Password</label>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" id="confirmPassword" placeholder=" " required>
+                        <label for="confirmPassword">Confirm Password</label>
+                    </div>
+                    
+                    <h3 style="color: #87ceeb; margin: 25px 0 15px; font-size: 18px;">Health Information</h3>
+                    
+                    <div class="health-metrics">
+                        <div class="input-group">
+                            <input type="number" id="weight" placeholder=" " min="1" max="300" required>
+                            <label for="weight">Weight</label>
+                            <span class="units">kg</span>
+                        </div>
+                        <div class="input-group">
+                            <input type="number" id="height" placeholder=" " min="50" max="250" required>
+                            <label for="height">Height</label>
+                            <span class="units">cm</span>
+                        </div>
+                        <div class="input-group">
+                            <input type="number" id="age" placeholder=" " min="1" max="120" required>
+                            <label for="age">Age</label>
+                            <span class="units">years</span>
+                        </div>
+                        <div class="input-group">
+                            <select id="gender" required>
+                                <option value="" disabled selected></option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                            <label for="gender">Gender</label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="auth-btn">Sign Up</button>
+                </form>
+                <div class="toggle-container">
+                    <button class="toggle-btn" id="showLogin">Already have an account? Login</button>
+                </div>
+                
+                <div class="database-panel">
+                    <h3>Database Info</h3>
+                    <p>Users registered: <span id="userCount2">0</span></p>
+                    <p>Last registration: <span id="lastRegistration">None</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboard-section" class="dashboard">
+        <!-- Header -->
+        <header class="bg-black/30 backdrop-blur-lg border-b border-white/10 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-pink-500 rounded-xl flex items-center justify-center">
+                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold">BDH-FitTracker</h1>
+                            <p class="text-gray-400 text-sm" id="userNameHeader">Votre coach santé</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <!-- Dark Mode Toggle -->
+                        <div class="flex items-center space-x-2">
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                            </svg>
+                            <div class="dark-mode-toggle" id="darkModeToggle"></div>
+                        </div>
+                        
+                        <div class="hidden md:flex items-center space-x-2 bg-white/10 px-4 py-2 rounded-lg">
+                            <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <span id="todayDate"></span>
+                        </div>
+                        <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center font-bold cursor-pointer hover:scale-110 transition-transform" id="avatarInitials">
+                            BM
+                        </div>
+                        <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors">
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="bg-black/20 backdrop-blur-lg border-b border-white/10">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="flex space-x-1 overflow-x-auto">
+                    <button onclick="showTab('dashboard')" class="tab-btn flex items-center space-x-2 px-6 py-4 transition-all bg-white/10 border-b-2 border-orange-500 text-white" data-tab="dashboard">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                        <span class="hidden sm:inline font-medium">Tableau de bord</span>
+                    </button>
+                    <button onclick="showTab('profile')" class="tab-btn flex items-center space-x-2 px-6 py-4 transition-all text-gray-400" data-tab="profile">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                        <span class="hidden sm:inline font-medium">Profil</span>
+                    </button>
+                    <button onclick="showTab('workouts')" class="tab-btn flex items-center space-x-2 px-6 py-4 transition-all text-gray-400" data-tab="workouts">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h4l2 6 2-6h4M-7 10h10"/>
+                        </svg>
+                        <span class="hidden sm:inline font-medium">Entraînements</span>
+                    </button>
+                    <button onclick="showTab('nutrition')" class="tab-btn flex items-center space-x-2 px-6 py-4 transition-all text-gray-400" data-tab="nutrition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"/>
+                        </svg>
+                        <span class="hidden sm:inline font-medium">Nutrition</span>
+                    </button>
+                    <button onclick="showTab('progress')" class="tab-btn flex items-center space-x-2 px-6 py-4 transition-all text-gray-400" data-tab="progress">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                        </svg>
+                        <span class="hidden sm:inline font-medium">Progression</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="max-w-7xl mx-auto px-6 py-8">
+            <!-- Dashboard Tab -->
+            <div id="dashboard-tab" class="tab-content">
+                <div class="space-y-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="card-hover bg-gradient-to-br from-orange-500 to-red-500 p-6 rounded-2xl shadow-lg">
+                            <h3 class="text-white/90 text-sm font-medium mb-2">Calories brûlées</h3>
+                            <p class="text-white text-3xl font-bold mb-2" id="calBurned">420 <span class="text-xl">kcal</span></p>
+                            <div class="w-full bg-white/20 rounded-full h-2">
+                                <div class="bg-white rounded-full h-2" id="calProgress" style="width: 84%"></div>
+                            </div>
+                        </div>
+
+                        <div class="card-hover bg-gradient-to-br from-blue-500 to-cyan-500 p-6 rounded-2xl shadow-lg">
+                            <h3 class="text-white/90 text-sm font-medium mb-2">Pas</h3>
+                            <p class="text-white text-3xl font-bold mb-2" id="stepsCount">8,234</p>
+                            <div class="w-full bg-white/20 rounded-full h-2">
+                                <div class="bg-white rounded-full h-2" style="width: 82%"></div>
+                            </div>
+                        </div>
+
+                        <div class="card-hover bg-gradient-to-br from-cyan-500 to-blue-500 p-6 rounded-2xl shadow-lg">
+                            <h3 class="text-white/90 text-sm font-medium mb-2">Eau</h3>
+                            <p class="text-white text-3xl font-bold mb-2" id="waterGlasses">6 <span class="text-xl">verres</span></p>
+                            <div class="w-full bg-white/20 rounded-full h-2">
+                                <div class="bg-white rounded-full h-2" style="width: 75%"></div>
+                            </div>
+                        </div>
+
+                        <div class="card-hover bg-gradient-to-br from-purple-500 to-pink-500 p-6 rounded-2xl shadow-lg">
+                            <h3 class="text-white/90 text-sm font-medium mb-2">Minutes actives</h3>
+                            <p class="text-white text-3xl font-bold mb-2" id="activeMinutes">45 <span class="text-xl">min</span></p>
+                            <div class="w-full bg-white/20 rounded-full h-2">
+                                <div class="bg-white rounded-full h-2" style="width: 75%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                            <h3 class="text-white text-xl font-bold mb-6">Calories de la semaine</h3>
+                            <canvas id="caloriesChart"></canvas>
+                        </div>
+                        <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                            <h3 class="text-white text-xl font-bold mb-6">Pas de la semaine</h3>
+                            <canvas id="stepsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                        <h3 class="text-white text-xl font-bold mb-6">Bilan calorique du jour</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="text-center">
+                                <p class="text-gray-400 mb-2">Calories consommées</p>
+                                <p class="text-3xl font-bold text-white" id="consumed">1300</p>
+                                <p class="text-sm text-gray-500">kcal</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-gray-400 mb-2">Calories brûlées</p>
+                                <p class="text-3xl font-bold text-orange-500" id="burned">420</p>
+                                <p class="text-sm text-gray-500">kcal</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-gray-400 mb-2">Bilan</p>
+                                <p class="text-3xl font-bold text-red-500" id="balance">+880</p>
+                                <p class="text-sm text-gray-500">kcal</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="profile-tab" class="tab-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-1">
+                        <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-8 text-center">
+                            <div class="w-24 h-24 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl font-bold">
+                                <span id="profileInitials">BM</span>
+                            </div>
+                            <h2 class="text-2xl font-bold mb-2" id="profileName">Utilisateur</h2>
+                            <p class="text-gray-400 mb-6" id="profileEmail">email@exemple.com</p>
+                            <button onclick="toggleEditProfile()" class="w-full bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white font-bold py-3 rounded-lg transition-all">
+                                Modifier le profil
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                            <h3 class="text-2xl font-bold mb-6">Mesures personnelles</h3>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div class="bg-gradient-to-br from-blue-500 to-cyan-500 p-6 rounded-xl">
+                                    <p class="text-white/80 text-sm mb-2">Hauteur</p>
+                                    <p class="text-3xl font-bold text-white" id="displayHeight">180</p>
+                                    <p class="text-white/60 text-xs">cm</p>
+                                </div>
+                                <div class="bg-gradient-to-br from-orange-500 to-red-500 p-6 rounded-xl">
+                                    <p class="text-white/80 text-sm mb-2">Poids</p>
+                                    <p class="text-3xl font-bold text-white" id="displayWeight">75</p>
+                                    <p class="text-white/60 text-xs">kg</p>
+                                </div>
+                                <div class="bg-gradient-to-br from-green-500 to-teal-500 p-6 rounded-xl">
+                                    <p class="text-white/80 text-sm mb-2">Âge</p>
+                                    <p class="text-3xl font-bold text-white" id="displayAge">25</p>
+                                    <p class="text-white/60 text-xs">ans</p>
+                                </div>
+                                <div class="bg-gradient-to-br from-purple-500 to-pink-500 p-6 rounded-xl">
+                                    <p class="text-white/80 text-sm mb-2">IMC</p>
+                                    <p class="text-3xl font-bold text-white" id="displayBMI">23.1</p>
+                                    <p class="text-white/60 text-xs">normal</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Body Measurements Section -->
+                        <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                            <h3 class="text-2xl font-bold mb-6">Mesures corporelles</h3>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div class="bg-gradient-to-br from-indigo-500 to-purple-500 p-6 rounded-xl">
+                                    <p class="text-white/80 text-sm mb-2">Poitrine</p>
+                                    <p class="text-3xl font-bold text-white" id="displayChest">95</p>
+                                    <p class="text-white/60 text-xs">cm</p>
+                                </div>
+                                <div class="bg-gradient-to-br from-pink-500 to-rose-500 p-6 rounded-xl">
+                                    <p class="text-white/80 text-sm mb-2">Taille</p>
+                                    <p class="text-3xl font-bold text-white" id="displayWaist">80</p>
+                                    <p class="text-white/60 text-xs">cm</p>
+                                </div>
+                                <div class="bg-gradient-to-br from-amber-500 to-orange-500 p-6 rounded-xl">
+                                    <p class="text-white/80 text-sm mb-2">Hanches</p>
+                                    <p class="text-3xl font-bold text-white" id="displayHips">95</p>
+                                    <p class="text-white/60 text-xs">cm</p>
+                                </div>
+                                <div class="bg-gradient-to-br from-emerald-500 to-teal-500 p-6 rounded-xl">
+                                    <p class="text-white/80 text-sm mb-2">Bras</p>
+                                    <p class="text-3xl font-bold text-white" id="displayArms">32</p>
+                                    <p class="text-white/60 text-xs">cm</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Personal Info Section -->
+                        <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-2xl font-bold">Informations personnelles</h3>
+                                <button onclick="toggleEditPersonalInfo()" class="flex items-center space-x-2 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white px-4 py-2 rounded-lg transition-all">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                    </svg>
+                                    <span>Modifier</span>
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-white/80" id="personalInfoDisplay">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+
+                        <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                            <h3 class="text-2xl font-bold mb-6">Mes réseaux sociaux</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="socialLinksContainer">
+                                <!-- Will be rendered by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Personal Info Form -->
+                <div id="editPersonalInfoForm" class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-8 mt-8 hidden">
+                    <h3 class="text-2xl font-bold mb-8">Modifier les informations personnelles</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Nom</label>
+                            <input type="text" id="editPersonalName" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Votre nom">
+                        </div>
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Prénom</label>
+                            <input type="text" id="editPersonalFirstName" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Votre prénom">
+                        </div>
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Email</label>
+                            <input type="email" id="editPersonalEmail" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="votre@email.com">
+                        </div>
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Téléphone</label>
+                            <input type="tel" id="editPersonalPhone" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="+33 1 23 45 67 89">
+                        </div>
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Ville</label>
+                            <input type="text" id="editPersonalCity" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Votre ville">
+                        </div>
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Pays</label>
+                            <input type="text" id="editPersonalCountry" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Votre pays">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-white font-semibold mb-2">Objectif fitness</label>
+                            <select id="editPersonalGoal" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Sélectionnez votre objectif</option>
+                                <option value="weight_loss">Perte de poids</option>
+                                <option value="muscle_gain">Prise de masse musculaire</option>
+                                <option value="endurance">Amélioration de l'endurance</option>
+                                <option value="maintenance">Maintien de la forme</option>
+                                <option value="competition">Préparation compétition</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-white font-semibold mb-2">Niveau d'activité</label>
+                            <select id="editPersonalActivity" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Sélectionnez votre niveau</option>
+                                <option value="sedentary">Sédentaire</option>
+                                <option value="light">Légèrement actif</option>
+                                <option value="moderate">Modérément actif</option>
+                                <option value="active">Très actif</option>
+                                <option value="athlete">Athlète</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button onclick="savePersonalInfo()" class="flex-1 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-bold py-3 rounded-lg transition-all">
+                            Enregistrer les informations
+                        </button>
+                        <button onclick="toggleEditPersonalInfo()" class="flex-1 bg-white/10 hover:bg-white/20 text-white font-bold py-3 rounded-lg transition-all">
+                            Annuler
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Edit Profile Form -->
+                <div id="editProfileForm" class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-8 mt-8 hidden">
+                    <h3 class="text-2xl font-bold mb-8">Modifier le profil</h3>
+                    
+                    <!-- Basic Information -->
+                    <h4 class="text-xl font-bold mb-6">Informations de base</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Nom complet</label>
+                            <input type="text" id="editName" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Email</label>
+                            <input type="email" id="editEmail" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Hauteur (cm)</label>
+                            <input type="number" id="editHeight" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Poids (kg)</label>
+                            <input type="number" id="editWeight" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Âge</label>
+                            <input type="number" id="editAge" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        </div>
+                    </div>
+
+                    <!-- Body Measurements -->
+                    <h4 class="text-xl font-bold mb-6 mt-8">Mesures corporelles (en cm)</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Tour de poitrine</label>
+                            <input type="number" id="editChest" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Tour de taille</label>
+                            <input type="number" id="editWaist" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-500">
+                        </div>
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Tour de hanches</label>
+                            <input type="number" id="editHips" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Tour de bras</label>
+                            <input type="number" id="editArms" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Tour de cuisses</label>
+                            <input type="number" id="editThighs" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Tour de mollets</label>
+                            <input type="number" id="editCalves" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                    </div>
+
+                    <!-- Social Networks -->
+                    <h4 class="text-xl font-bold mb-6 mt-8">Réseaux sociaux</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Facebook</label>
+                            <input type="url" id="editFacebook" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="https://facebook.com/...">
+                        </div>
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Instagram</label>
+                            <input type="url" id="editInstagram" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-500" placeholder="https://instagram.com/...">
+                        </div>
+                        <div>
+                            <label class="block text-white font-semibold mb-2">Website</label>
+                            <input type="url" id="editWebsite" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500" placeholder="https://...">
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button onclick="saveProfile()" class="flex-1 bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white font-bold py-3 rounded-lg transition-all">
+                            Enregistrer les modifications
+                        </button>
+                        <button onclick="toggleEditProfile()" class="flex-1 bg-white/10 hover:bg-white/20 text-white font-bold py-3 rounded-lg transition-all">
+                            Annuler
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workouts Tab -->
+            <div id="workouts-tab" class="tab-content hidden">
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-2xl font-bold">Mes entraînements</h2>
+                        <div class="flex space-x-3">
+                            <button onclick="generateRecommendedWorkouts()" class="flex items-center space-x-2 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white px-6 py-3 rounded-xl transition-all transform hover:scale-105 shadow-lg">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                </svg>
+                                <span>Exercices recommandés</span>
+                            </button>
+                            <button onclick="toggleAddWorkout()" class="flex items-center space-x-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-6 py-3 rounded-xl transition-all transform hover:scale-105 shadow-lg">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                                </svg>
+                                <span>Ajouter</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Recommended Workouts Section -->
+                    <div id="recommendedWorkouts" class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6 hidden">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-white text-xl font-bold">Exercices recommandés pour vous</h3>
+                            <button onclick="hideRecommendedWorkouts()" class="text-gray-400 hover:text-white">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="recommendedWorkoutsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    </div>
+
+                    <div id="addWorkoutForm" class="bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl p-6 hidden">
+                        <h3 class="text-white text-lg font-bold mb-4">Nouvel entraînement</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                            <div>
+                                <input type="text" id="workoutType" placeholder="Type d'exercice" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                <div id="workoutTypeError" class="error-message">Veuillez saisir un type d'exercice</div>
+                            </div>
+                            <div>
+                                <input type="number" id="workoutDuration" placeholder="Durée (minutes)" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                <div id="workoutDurationError" class="error-message">La durée doit être entre 1 et 300 minutes</div>
+                            </div>
+                            <div>
+                                <input type="number" id="workoutCalories" placeholder="Calories brûlées" class="w-full bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                <div id="workoutCaloriesError" class="error-message">Les calories doivent être entre 1 et 2000</div>
+                            </div>
+                        </div>
+                        <div class="flex space-x-3">
+                            <button onclick="validateAndAddWorkout()" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg transition-colors">Enregistrer</button>
+                            <button onclick="toggleAddWorkout()" class="bg-white/10 hover:bg-white/20 text-white px-6 py-2 rounded-lg transition-colors">Annuler</button>
+                        </div>
+                    </div>
+
+                    <div id="workoutsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                </div>
+            </div>
+
+            <!-- Nutrition Tab -->
+            <div id="nutrition-tab" class="tab-content hidden">
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-2xl font-bold">Nutrition du jour</h2>
+                        <button onclick="toggleAddMeal()" class="flex items-center space-x-2 bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white px-6 py-3 rounded-xl transition-all transform hover:scale-105 shadow-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            <span>Ajouter un repas</span>
+                        </button>
+                    </div>
+
+                    <div id="addMealForm" class="bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl p-6 hidden">
+                        <h3 class="text-white text-lg font-bold mb-4">Nouveau repas</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <input type="text" id="mealName" placeholder="Nom du repas" class="bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500">
+                            <input type="number" id="mealCalories" placeholder="Calories" class="bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500">
+                            <input type="number" id="mealProtein" placeholder="Protéines (g)" class="bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500">
+                            <input type="number" id="mealCarbs" placeholder="Glucides (g)" class="bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500">
+                            <input type="number" id="mealFat" placeholder="Lipides (g)" class="bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500">
+                        </div>
+                        <div class="flex space-x-3">
+                            <button onclick="addMeal()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg transition-colors">Enregistrer</button>
+                            <button onclick="toggleAddMeal()" class="bg-white/10 hover:bg-white/20 text-white px-6 py-2 rounded-lg transition-colors">Annuler</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                        <h3 class="text-white text-xl font-bold mb-4">Résumé nutritionnel</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="text-center">
+                                <p class="text-gray-400 text-sm mb-1">Total calories</p>
+                                <p class="text-2xl font-bold text-white" id="nutritionTotal">1300</p>
+                                <p class="text-xs text-gray-500">kcal</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-gray-400 text-sm mb-1">Protéines</p>
+                                <p class="text-2xl font-bold text-blue-400" id="proteinTotal">65g</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-gray-400 text-sm mb-1">Glucides</p>
+                                <p class="text-2xl font-bold text-orange-400" id="carbsTotal">145g</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-gray-400 text-sm mb-1">Lipides</p>
+                                <p class="text-2xl font-bold text-yellow-400" id="fatTotal">45g</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="mealsList" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <!-- Progress Tab -->
+            <div id="progress-tab" class="tab-content hidden">
+                <div class="space-y-6">
+                    <h2 class="text-2xl font-bold">Votre progression</h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-gradient-to-br from-yellow-500 to-orange-500 p-6 rounded-2xl shadow-lg">
+                            <svg class="w-12 h-12 text-white mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                            </svg>
+                            <h3 class="text-white text-lg font-bold mb-2">Série active</h3>
+                            <p class="text-white text-4xl font-bold mb-1" id="streakDays">7</p>
+                            <p class="text-white/80">jours consécutifs</p>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-green-500 to-teal-500 p-6 rounded-2xl shadow-lg">
+                            <svg class="w-12 h-12 text-white mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                            </svg>
+                            <h3 class="text-white text-lg font-bold mb-2">Objectifs atteints</h3>
+                            <p class="text-white text-4xl font-bold mb-1" id="goalsThisMonth">15</p>
+                            <p class="text-white/80">ce mois-ci</p>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-purple-500 to-pink-500 p-6 rounded-2xl shadow-lg">
+                            <svg class="w-12 h-12 text-white mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                            </svg>
+                            <h3 class="text-white text-lg font-bold mb-2">Total entraînements</h3>
+                            <p class="text-white text-4xl font-bold mb-1" id="totalWorkouts">42</p>
+                            <p class="text-white/80">ce mois-ci</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                        <h3 class="text-white text-xl font-bold mb-6">Badges débloqués</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="text-center p-4 bg-white/5 rounded-xl hover:bg-white/10 transition-all cursor-pointer">
+                                <div class="w-16 h-16 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/>
+                                    </svg>
+                                </div>
+                                <p class="text-white font-semibold">Brûleur</p>
+                                <p class="text-gray-400 text-sm">5000 kcal brûlées</p>
+                            </div>
+                            <div class="text-center p-4 bg-white/5 rounded-xl hover:bg-white/10 transition-all cursor-pointer">
+                                <div class="w-16 h-16 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                    </svg>
+                                </div>
+                                <p class="text-white font-semibold">Marcheur</p>
+                                <p class="text-gray-400 text-sm">100 000 pas</p>
+                            </div>
+                            <div class="text-center p-4 bg-white/5 rounded-xl hover:bg-white/10 transition-all cursor-pointer">
+                                <div class="w-16 h-16 bg-gradient-to-br from-green-400 to-teal-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                                    </svg>
+                                </div>
+                                <p class="text-white font-semibold">Régulier</p>
+                                <p class="text-gray-400 text-sm">30 jours actifs</p>
+                            </div>
+                            <div class="text-center p-4 bg-white/5 rounded-xl hover:bg-white/10 transition-all cursor-pointer">
+                                <div class="w-16 h-16 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                                    </svg>
+                                </div>
+                                <p class="text-white font-semibold">Champion</p>
+                                <p class="text-gray-400 text-sm">50 entraînements</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database setup
+        const DB_NAME = 'userDatabase';
+        const CURRENT_USER_KEY = 'currentUser';
+        const USER_PROFILE_KEY = 'userProfile';
+        
+        // Initialize database
+        function initDatabase() {
+            if (!localStorage.getItem(DB_NAME)) {
+                localStorage.setItem(DB_NAME, JSON.stringify({
+                    users: [],
+                    lastLogin: null,
+                    lastRegistration: null
+                }));
+            }
+            updateDatabaseInfo();
+        }
+        
+        function getUsers() {
+            const db = JSON.parse(localStorage.getItem(DB_NAME));
+            return db.users;
+        }
+        
+        function addUser(user) {
+            const db = JSON.parse(localStorage.getItem(DB_NAME));
+            db.users.push(user);
+            db.lastRegistration = new Date().toLocaleString();
+            localStorage.setItem(DB_NAME, JSON.stringify(db));
+            updateDatabaseInfo();
+        }
+        
+        function findUserByEmail(email) {
+            const users = getUsers();
+            return users.find(user => user.email === email);
+        }
+        
+        function updateDatabaseInfo() {
+            const db = JSON.parse(localStorage.getItem(DB_NAME));
+            document.getElementById('userCount').textContent = db.users.length;
+            document.getElementById('userCount2').textContent = db.users.length;
+            document.getElementById('lastLogin').textContent = db.lastLogin || 'None';
+            document.getElementById('lastRegistration').textContent = db.lastRegistration || 'None';
+        }
+        
+        function showMessage(elementId, message, type) {
+            const messageEl = document.getElementById(elementId);
+            messageEl.textContent = message;
+            messageEl.className = `message ${type}`;
+            messageEl.style.display = 'block';
+            
+            setTimeout(() => {
+                messageEl.style.display = 'none';
+            }, 5000);
+        }
+        
+        function setCurrentUser(user) {
+            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+        }
+        
+        function getCurrentUser() {
+            const user = localStorage.getItem(CURRENT_USER_KEY);
+            return user ? JSON.parse(user) : null;
+        }
+        
+        function setUserProfile(profile) {
+            localStorage.setItem(USER_PROFILE_KEY, JSON.stringify(profile));
+        }
+        
+        function getUserProfile() {
+            const profile = localStorage.getItem(USER_PROFILE_KEY);
+            return profile ? JSON.parse(profile) : getDefaultUserProfile();
+        }
+        
+        function getDefaultUserProfile() {
+            return {
+                name: 'Utilisateur',
+                email: 'email@exemple.com',
+                height: 180,
+                weight: 75,
+                age: 25,
+                chest: 95,
+                waist: 80,
+                hips: 95,
+                arms: 32,
+                thighs: 55,
+                calves: 38,
+                facebook: '',
+                instagram: '',
+                website: '',
+                personalInfo: {
+                    firstName: '',
+                    lastName: '',
+                    phone: '',
+                    city: '',
+                    country: '',
+                    goal: '',
+                    activityLevel: ''
+                }
+            };
+        }
+        
+        function showDashboard() {
+            document.getElementById('auth-section').style.display = 'none';
+            document.getElementById('dashboard-section').style.display = 'block';
+            
+            // Load user data into dashboard
+            const currentUser = getCurrentUser();
+            const userProfile = getUserProfile();
+            
+            if (currentUser) {
+                loadUserProfile(userProfile);
+                initCharts();
+                updateHeader(userProfile);
+                renderWorkouts();
+                renderMeals();
+                updateNutritionSummary();
+                renderSocialLinks();
+                renderPersonalInfo();
+            }
+        }
+        
+        function logout() {
+            localStorage.removeItem(CURRENT_USER_KEY);
+            document.getElementById('dashboard-section').style.display = 'none';
+            document.getElementById('auth-section').style.display = 'flex';
+            
+            // Reset forms
+            document.getElementById('loginForm').reset();
+            document.getElementById('signupForm').reset();
+        }
+        
+        // Dashboard functions
+        function loadUserProfile(profile) {
+            const initials = profile.name.split(' ').map(n => n[0]).slice(0,2).join('').toUpperCase();
+            document.getElementById('profileInitials').textContent = initials;
+            document.getElementById('profileName').textContent = profile.name;
+            document.getElementById('profileEmail').textContent = profile.email;
+            document.getElementById('displayHeight').textContent = profile.height;
+            document.getElementById('displayWeight').textContent = profile.weight;
+            document.getElementById('displayAge').textContent = profile.age;
+            document.getElementById('displayChest').textContent = profile.chest;
+            document.getElementById('displayWaist').textContent = profile.waist;
+            document.getElementById('displayHips').textContent = profile.hips;
+            document.getElementById('displayArms').textContent = profile.arms;
+            
+            // Calculate BMI
+            const heightInMeters = profile.height / 100;
+            const bmi = (profile.weight / (heightInMeters * heightInMeters)).toFixed(1);
+            document.getElementById('displayBMI').textContent = bmi;
+        }
+        
+        function updateHeader(profile) {
+            document.getElementById('userNameHeader').textContent = `Bienvenue, ${profile.name.split(' ')[0]}!`;
+            const initials = profile.name.split(' ').map(n => n[0]).slice(0,2).join('').toUpperCase();
+            document.getElementById('avatarInitials').textContent = initials;
+        }
+        
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-white/10', 'border-b-2', 'border-orange-500', 'text-white');
+                btn.classList.add('text-gray-400');
+            });
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+            const activeBtn = document.querySelector(`[data-tab="${tabName}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-white/10', 'border-b-2', 'border-orange-500', 'text-white');
+                activeBtn.classList.remove('text-gray-400');
+            }
+        }
+        
+        function initCharts() {
+            const caloriesCtx = document.getElementById('caloriesChart').getContext('2d');
+            if (window.caloriesChartInstance) {
+                window.caloriesChartInstance.destroy();
+            }
+            window.caloriesChartInstance = new Chart(caloriesCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+                    datasets: [{
+                        label: 'Calories',
+                        data: [450, 380, 520, 410, 490, 380, 420],
+                        backgroundColor: 'rgba(249, 115, 22, 0.8)',
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                        x: { ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                    }
+                }
+            });
+
+            const stepsCtx = document.getElementById('stepsChart').getContext('2d');
+            if (window.stepsChartInstance) {
+                window.stepsChartInstance.destroy();
+            }
+            window.stepsChartInstance = new Chart(stepsCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+                    datasets: [{
+                        label: 'Pas',
+                        data: [9500, 8200, 11000, 9800, 10500, 7500, 8234],
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 5,
+                        pointBackgroundColor: 'rgb(59, 130, 246)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                        x: { ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                    }
+                }
+            });
+        }
+
+        // Dark mode functionality
+        function toggleDarkMode() {
+            const body = document.body;
+            const toggle = document.getElementById('darkModeToggle');
+            
+            if (body.classList.contains('light-mode')) {
+                body.classList.remove('light-mode');
+                toggle.classList.remove('light');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                body.classList.add('light-mode');
+                toggle.classList.add('light');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        }
+
+        function initializeDarkMode() {
+            const savedMode = localStorage.getItem('darkMode');
+            const body = document.body;
+            const toggle = document.getElementById('darkModeToggle');
+            
+            if (savedMode === 'disabled') {
+                body.classList.add('light-mode');
+                toggle.classList.add('light');
+            } else {
+                body.classList.remove('light-mode');
+                toggle.classList.remove('light');
+            }
+        }
+
+        // Profile editing functions
+        function toggleEditProfile() {
+            const form = document.getElementById('editProfileForm');
+            const userProfile = getUserProfile();
+            
+            if (form.classList.contains('hidden')) {
+                form.classList.remove('hidden');
+                // Populate form with current data
+                document.getElementById('editName').value = userProfile.name;
+                document.getElementById('editEmail').value = userProfile.email;
+                document.getElementById('editHeight').value = userProfile.height;
+                document.getElementById('editWeight').value = userProfile.weight;
+                document.getElementById('editAge').value = userProfile.age;
+                document.getElementById('editChest').value = userProfile.chest;
+                document.getElementById('editWaist').value = userProfile.waist;
+                document.getElementById('editHips').value = userProfile.hips;
+                document.getElementById('editArms').value = userProfile.arms;
+                document.getElementById('editThighs').value = userProfile.thighs;
+                document.getElementById('editCalves').value = userProfile.calves;
+                document.getElementById('editFacebook').value = userProfile.facebook;
+                document.getElementById('editInstagram').value = userProfile.instagram;
+                document.getElementById('editWebsite').value = userProfile.website;
+            } else {
+                form.classList.add('hidden');
+            }
+        }
+
+        function saveProfile() {
+            const userProfile = getUserProfile();
+            
+            userProfile.name = document.getElementById('editName').value || userProfile.name;
+            userProfile.email = document.getElementById('editEmail').value || userProfile.email;
+            userProfile.height = parseInt(document.getElementById('editHeight').value) || userProfile.height;
+            userProfile.weight = parseInt(document.getElementById('editWeight').value) || userProfile.weight;
+            userProfile.age = parseInt(document.getElementById('editAge').value) || userProfile.age;
+            userProfile.chest = parseInt(document.getElementById('editChest').value) || userProfile.chest;
+            userProfile.waist = parseInt(document.getElementById('editWaist').value) || userProfile.waist;
+            userProfile.hips = parseInt(document.getElementById('editHips').value) || userProfile.hips;
+            userProfile.arms = parseInt(document.getElementById('editArms').value) || userProfile.arms;
+            userProfile.thighs = parseInt(document.getElementById('editThighs').value) || userProfile.thighs;
+            userProfile.calves = parseInt(document.getElementById('editCalves').value) || userProfile.calves;
+            userProfile.facebook = document.getElementById('editFacebook').value || '';
+            userProfile.instagram = document.getElementById('editInstagram').value || '';
+            userProfile.website = document.getElementById('editWebsite').value || '';
+            
+            setUserProfile(userProfile);
+            loadUserProfile(userProfile);
+            updateHeader(userProfile);
+            renderSocialLinks();
+            toggleEditProfile();
+            
+            showNotification('Profil mis à jour avec succès!', 'success');
+        }
+
+        function toggleEditPersonalInfo() {
+            const form = document.getElementById('editPersonalInfoForm');
+            const userProfile = getUserProfile();
+            
+            if (form.classList.contains('hidden')) {
+                form.classList.remove('hidden');
+                // Populate form with current data
+                document.getElementById('editPersonalName').value = userProfile.personalInfo.lastName || '';
+                document.getElementById('editPersonalFirstName').value = userProfile.personalInfo.firstName || '';
+                document.getElementById('editPersonalEmail').value = userProfile.email || '';
+                document.getElementById('editPersonalPhone').value = userProfile.personalInfo.phone || '';
+                document.getElementById('editPersonalCity').value = userProfile.personalInfo.city || '';
+                document.getElementById('editPersonalCountry').value = userProfile.personalInfo.country || '';
+                document.getElementById('editPersonalGoal').value = userProfile.personalInfo.goal || '';
+                document.getElementById('editPersonalActivity').value = userProfile.personalInfo.activityLevel || '';
+            } else {
+                form.classList.add('hidden');
+            }
+        }
+
+        function savePersonalInfo() {
+            const userProfile = getUserProfile();
+            
+            userProfile.personalInfo.lastName = document.getElementById('editPersonalName').value;
+            userProfile.personalInfo.firstName = document.getElementById('editPersonalFirstName').value;
+            userProfile.email = document.getElementById('editPersonalEmail').value;
+            userProfile.personalInfo.phone = document.getElementById('editPersonalPhone').value;
+            userProfile.personalInfo.city = document.getElementById('editPersonalCity').value;
+            userProfile.personalInfo.country = document.getElementById('editPersonalCountry').value;
+            userProfile.personalInfo.goal = document.getElementById('editPersonalGoal').value;
+            userProfile.personalInfo.activityLevel = document.getElementById('editPersonalActivity').value;
+            
+            userProfile.name = `${userProfile.personalInfo.firstName} ${userProfile.personalInfo.lastName}`.trim() || 'Utilisateur';
+            
+            setUserProfile(userProfile);
+            updateHeader(userProfile);
+            loadUserProfile(userProfile);
+            renderPersonalInfo();
+            toggleEditPersonalInfo();
+            
+            showNotification('Informations personnelles mises à jour avec succès!', 'success');
+        }
+
+        function renderPersonalInfo() {
+            const container = document.getElementById('personalInfoDisplay');
+            const userProfile = getUserProfile();
+            const info = userProfile.personalInfo;
+            
+            container.innerHTML = `
+                <div>
+                    <p><strong>Nom :</strong> ${info.lastName || 'Non renseigné'}</p>
+                    <p><strong>Prénom :</strong> ${info.firstName || 'Non renseigné'}</p>
+                    <p><strong>Email :</strong> <a href="mailto:${userProfile.email}" class="underline">${userProfile.email || 'Non renseigné'}</a></p>
+                    <p><strong>Téléphone :</strong> ${info.phone || 'Non renseigné'}</p>
+                </div>
+                <div>
+                    <p><strong>Ville :</strong> ${info.city || 'Non renseigné'}</p>
+                    <p><strong>Pays :</strong> ${info.country || 'Non renseigné'}</p>
+                    <p><strong>Objectif :</strong> ${getGoalText(info.goal)}</p>
+                    <p><strong>Niveau d'activité :</strong> ${getActivityText(info.activityLevel)}</p>
+                </div>
+            `;
+        }
+
+        function getGoalText(goal) {
+            const goals = {
+                'weight_loss': 'Perte de poids',
+                'muscle_gain': 'Prise de masse musculaire',
+                'endurance': 'Amélioration de l\'endurance',
+                'maintenance': 'Maintien de la forme',
+                'competition': 'Préparation compétition'
+            };
+            return goals[goal] || 'Non défini';
+        }
+
+        function getActivityText(activity) {
+            const activities = {
+                'sedentary': 'Sédentaire',
+                'light': 'Légèrement actif',
+                'moderate': 'Modérément actif',
+                'active': 'Très actif',
+                'athlete': 'Athlète'
+            };
+            return activities[activity] || 'Non défini';
+        }
+
+        function renderSocialLinks() {
+            const container = document.getElementById('socialLinksContainer');
+            const userProfile = getUserProfile();
+            
+            container.innerHTML = '';
+            const socials = [
+                { id: 'facebook', name: 'Facebook', icon: '👥', url: userProfile.facebook, color: 'from-blue-600 to-blue-800' },
+                { id: 'instagram', name: 'Instagram', icon: '📸', url: userProfile.instagram, color: 'from-pink-500 to-red-500' },
+                { id: 'website', name: 'Site Web', icon: '🌐', url: userProfile.website, color: 'from-orange-500 to-yellow-500' }
+            ];
+            
+            let hasLinks = false;
+            socials.forEach(social => {
+                if (social.url && social.url.trim() !== '') {
+                    hasLinks = true;
+                    container.innerHTML += `
+                        <a href="${social.url}" target="_blank" class="bg-gradient-to-br ${social.color} p-6 rounded-xl hover:scale-105 transition-transform cursor-pointer">
+                            <div class="text-4xl mb-3">${social.icon}</div>
+                            <p class="text-white font-semibold">${social.name}</p>
+                            <p class="text-white/80 text-xs mt-2 truncate">${social.url}</p>
+                        </a>
+                    `;
+                }
+            });
+            
+            if (!hasLinks) {
+                container.innerHTML = '<p class="text-gray-400 text-center col-span-3">Aucun réseau social configuré</p>';
+            }
+        }
+
+        // Workouts functionality
+        let workouts = [
+            { id: 1, type: 'Course', duration: 30, calories: 250, date: "Aujourd'hui", color: 'from-orange-500 to-red-500' },
+            { id: 2, type: 'Musculation', duration: 45, calories: 180, date: "Aujourd'hui", color: 'from-purple-500 to-pink-500' },
+            { id: 3, type: 'Yoga', duration: 20, calories: 60, date: 'Hier', color: 'from-green-500 to-teal-500' }
+        ];
+
+        function toggleAddWorkout() {
+            document.getElementById('addWorkoutForm').classList.toggle('hidden');
+        }
+
+        function validateAndAddWorkout() {
+            const type = document.getElementById('workoutType').value;
+            const duration = document.getElementById('workoutDuration').value;
+            const calories = document.getElementById('workoutCalories').value;
+            
+            if (!type || !duration || !calories) {
+                alert('Veuillez remplir tous les champs');
+                return;
+            }
+            
+            addWorkout();
+        }
+
+        function addWorkout() {
+            const type = document.getElementById('workoutType').value;
+            const duration = document.getElementById('workoutDuration').value;
+            const calories = document.getElementById('workoutCalories').value;
+            
+            workouts.unshift({
+                id: workouts.length + 1,
+                type: type,
+                duration: parseInt(duration),
+                calories: parseInt(calories),
+                date: "Aujourd'hui",
+                color: 'from-blue-500 to-cyan-500'
+            });
+            
+            toggleAddWorkout();
+            renderWorkouts();
+            showNotification('Entraînement ajouté avec succès!', 'success');
+        }
+
+        function renderWorkouts() {
+            const list = document.getElementById('workoutsList');
+            if (!list) return;
+            
+            list.innerHTML = workouts.map(w => `
+                <div class="card-hover bg-gradient-to-br ${w.color} p-6 rounded-2xl shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        <span class="text-white/80 text-sm">${w.date}</span>
+                    </div>
+                    <h3 class="text-white text-xl font-bold mb-3">${w.type}</h3>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-white/90">
+                            <span class="flex items-center">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                Durée
+                            </span>
+                            <span class="font-semibold">${w.duration} min</span>
+                        </div>
+                        <div class="flex items-center justify-between text-white/90">
+                            <span class="flex items-center">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/>
+                                </svg>
+                                Calories
+                            </span>
+                            <span class="font-semibold">${w.calories} kcal</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Nutrition functionality
+        let meals = [
+            { id: 1, name: 'Petit-déjeuner', calories: 450, protein: 20, carbs: 50, fat: 15, time: '08:00' },
+            { id: 2, name: 'Déjeuner', calories: 650, protein: 35, carbs: 70, fat: 22, time: '13:00' },
+            { id: 3, name: 'Collation', calories: 200, protein: 10, carbs: 25, fat: 8, time: '16:00' }
+        ];
+
+        function toggleAddMeal() {
+            document.getElementById('addMealForm').classList.toggle('hidden');
+        }
+
+        function addMeal() {
+            const name = document.getElementById('mealName').value;
+            const calories = document.getElementById('mealCalories').value;
+            const protein = document.getElementById('mealProtein').value || 0;
+            const carbs = document.getElementById('mealCarbs').value || 0;
+            const fat = document.getElementById('mealFat').value || 0;
+            
+            if (name && calories) {
+                meals.push({
+                    id: meals.length + 1,
+                    name: name,
+                    calories: parseInt(calories),
+                    protein: parseInt(protein),
+                    carbs: parseInt(carbs),
+                    fat: parseInt(fat),
+                    time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+                });
+                
+                document.getElementById('mealName').value = '';
+                document.getElementById('mealCalories').value = '';
+                document.getElementById('mealProtein').value = '';
+                document.getElementById('mealCarbs').value = '';
+                document.getElementById('mealFat').value = '';
+                
+                toggleAddMeal();
+                renderMeals();
+                updateNutritionSummary();
+                showNotification('Repas ajouté avec succès!', 'success');
+            }
+        }
+
+        function renderMeals() {
+            const list = document.getElementById('mealsList');
+            if (!list) return;
+            
+            list.innerHTML = meals.map(m => `
+                <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-all">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-teal-500 rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-white text-lg font-bold">${m.name}</h3>
+                                <p class="text-gray-400 text-sm">${m.time}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-2xl font-bold text-white">${m.calories}</p>
+                            <p class="text-sm text-gray-400">kcal</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="bg-white/5 rounded-lg p-3">
+                            <p class="text-gray-400 text-xs mb-1">Protéines</p>
+                            <p class="text-white font-semibold">${m.protein}g</p>
+                        </div>
+                        <div class="bg-white/5 rounded-lg p-3">
+                            <p class="text-gray-400 text-xs mb-1">Glucides</p>
+                            <p class="text-white font-semibold">${m.carbs}g</p>
+                        </div>
+                        <div class="bg-white/5 rounded-lg p-3">
+                            <p class="text-gray-400 text-xs mb-1">Lipides</p>
+                            <p class="text-white font-semibold">${m.fat}g</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateNutritionSummary() {
+            const totalCal = meals.reduce((sum, m) => sum + m.calories, 0);
+            const totalProtein = meals.reduce((sum, m) => sum + m.protein, 0);
+            const totalCarbs = meals.reduce((sum, m) => sum + m.carbs, 0);
+            const totalFat = meals.reduce((sum, m) => sum + m.fat, 0);
+            
+            document.getElementById('nutritionTotal').textContent = totalCal;
+            document.getElementById('proteinTotal').textContent = totalProtein + 'g';
+            document.getElementById('carbsTotal').textContent = totalCarbs + 'g';
+            document.getElementById('fatTotal').textContent = totalFat + 'g';
+        }
+
+        // Workout recommendations
+        const exerciseDatabase = {
+            beginner: [
+                { type: 'Marche rapide', duration: 30, calories: 180, intensity: 'Faible', description: 'Parfait pour débuter', color: 'from-blue-500 to-cyan-500' },
+                { type: 'Yoga doux', duration: 25, calories: 120, intensity: 'Faible', description: 'Améliore la flexibilité', color: 'from-green-500 to-teal-500' }
+            ],
+            intermediate: [
+                { type: 'Course à pied', duration: 30, calories: 300, intensity: 'Modérée', description: 'Cardio efficace', color: 'from-orange-500 to-red-500' },
+                { type: 'Vélo', duration: 45, calories: 350, intensity: 'Modérée', description: 'Renforce les jambes', color: 'from-purple-500 to-pink-500' }
+            ]
+        };
+
+        function generateRecommendedWorkouts() {
+            const userProfile = getUserProfile();
+            const bmi = (userProfile.weight / ((userProfile.height / 100) ** 2));
+            const fitnessLevel = bmi > 25 ? 'beginner' : 'intermediate';
+            
+            const recommendedSection = document.getElementById('recommendedWorkouts');
+            recommendedSection.classList.remove('hidden');
+            
+            const recommendations = exerciseDatabase[fitnessLevel];
+            const recommendationsList = document.getElementById('recommendedWorkoutsList');
+            
+            recommendationsList.innerHTML = recommendations.map((exercise, index) => `
+                <div class="card-hover bg-gradient-to-br ${exercise.color} p-4 rounded-xl shadow-lg fade-in" style="animation-delay: ${index * 0.1}s">
+                    <div class="flex items-center justify-between mb-3">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        <span class="text-white/80 text-sm bg-black/30 px-2 py-1 rounded">${exercise.intensity}</span>
+                    </div>
+                    <h3 class="text-white text-lg font-bold mb-2">${exercise.type}</h3>
+                    <p class="text-white/80 text-sm mb-3">${exercise.description}</p>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-white/90">
+                            <span class="text-sm">Durée</span>
+                            <span class="font-semibold">${exercise.duration} min</span>
+                        </div>
+                        <div class="flex items-center justify-between text-white/90">
+                            <span class="text-sm">Calories</span>
+                            <span class="font-semibold">~${exercise.calories} kcal</span>
+                        </div>
+                    </div>
+                    <button onclick="addRecommendedWorkout('${exercise.type}', ${exercise.duration}, ${exercise.calories}, '${exercise.color}')" class="w-full mt-4 bg-white/20 hover:bg-white/30 text-white font-semibold py-2 rounded-lg transition-colors">
+                        Ajouter à mes entraînements
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function hideRecommendedWorkouts() {
+            document.getElementById('recommendedWorkouts').classList.add('hidden');
+        }
+
+        function addRecommendedWorkout(type, duration, calories, color) {
+            workouts.unshift({
+                id: workouts.length + 1,
+                type: type,
+                duration: duration,
+                calories: calories,
+                date: "Aujourd'hui",
+                color: color
+            });
+            
+            renderWorkouts();
+            hideRecommendedWorkouts();
+            showNotification(`${type} ajouté à vos entraînements!`, 'success');
+        }
+
+        // Notification system
+        function showNotification(message, type = 'success') {
+            // Create a simple notification
+            alert(message); // You can replace this with a more sophisticated notification system
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            initDatabase();
+            
+            // Check if user is already logged in
+            const currentUser = getCurrentUser();
+            if (currentUser) {
+                showDashboard();
+            } else {
+                document.getElementById('auth-section').style.display = 'flex';
+                document.getElementById('dashboard-section').style.display = 'none';
+            }
+            
+            // Set today's date
+            document.getElementById('todayDate').textContent = new Date().toLocaleDateString('fr-FR', { 
+                day: '2-digit', 
+                month: 'short', 
+                year: 'numeric' 
+            });
+            
+            // Initialize dark mode
+            initializeDarkMode();
+            
+            // Auth form handling
+            const container = document.getElementById('container');
+            const showSignupBtn = document.getElementById('showSignup');
+            const showLoginBtn = document.getElementById('showLogin');
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            
+            // Toggle between login and signup forms
+            showSignupBtn.addEventListener('click', () => {
+                container.classList.add('active');
+            });
+            
+            showLoginBtn.addEventListener('click', () => {
+                container.classList.remove('active');
+            });
+            
+            // Dark mode toggle
+            darkModeToggle.addEventListener('click', toggleDarkMode);
+            
+            // Social login buttons
+            document.getElementById('facebookLogin').addEventListener('click', function() {
+                const facebookEmail = 'user@facebook.com';
+                const facebookName = 'Facebook User';
+                handleSocialLogin('Facebook', facebookEmail, facebookName);
+            });
+            
+            document.getElementById('googleLogin').addEventListener('click', function() {
+                const googleEmail = 'user@gmail.com';
+                const googleName = 'Google User';
+                handleSocialLogin('Google', googleEmail, googleName);
+            });
+            
+            document.getElementById('linkedinLogin').addEventListener('click', function() {
+                const linkedinEmail = 'user@linkedin.com';
+                const linkedinName = 'LinkedIn User';
+                handleSocialLogin('LinkedIn', linkedinEmail, linkedinName);
+            });
+            
+            // Form submission handlers
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                
+                const user = findUserByEmail(email);
+                
+                if (user && user.password === password) {
+                    const db = JSON.parse(localStorage.getItem(DB_NAME));
+                    db.lastLogin = new Date().toLocaleString();
+                    localStorage.setItem(DB_NAME, JSON.stringify(db));
+                    updateDatabaseInfo();
+                    
+                    setCurrentUser(user);
+                    
+                    showMessage('loginMessage', `Welcome back, ${user.name}! Login successful.`, 'success');
+                    
+                    loginForm.reset();
+                    
+                    setTimeout(() => {
+                        showDashboard();
+                    }, 1000);
+                } else {
+                    showMessage('loginMessage', 'Invalid email or password. Please try again.', 'error');
+                }
+            });
+            
+            signupForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const name = document.getElementById('signupName').value;
+                const email = document.getElementById('signupEmail').value;
+                const password = document.getElementById('signupPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                const weight = document.getElementById('weight').value;
+                const height = document.getElementById('height').value;
+                const age = document.getElementById('age').value;
+                const gender = document.getElementById('gender').value;
+                
+                if (password !== confirmPassword) {
+                    showMessage('signupMessage', 'Passwords do not match!', 'error');
+                    return;
+                }
+                
+                if (findUserByEmail(email)) {
+                    showMessage('signupMessage', 'An account with this email already exists!', 'error');
+                    return;
+                }
+                
+                const user = {
+                    id: Date.now(),
+                    name,
+                    email,
+                    password,
+                    loginMethod: 'email',
+                    healthInfo: {
+                        weight,
+                        height,
+                        age,
+                        gender
+                    },
+                    createdAt: new Date().toISOString()
+                };
+                
+                addUser(user);
+                setCurrentUser(user);
+                
+                // Create user profile from signup data
+                const userProfile = getDefaultUserProfile();
+                userProfile.name = name;
+                userProfile.email = email;
+                userProfile.height = parseInt(height);
+                userProfile.weight = parseInt(weight);
+                userProfile.age = parseInt(age);
+                setUserProfile(userProfile);
+                
+                showMessage('signupMessage', 'Account created successfully!', 'success');
+                
+                signupForm.reset();
+                setTimeout(() => {
+                    showDashboard();
+                }, 1000);
+            });
+        });
+
+        function handleSocialLogin(provider, email, name) {
+            let user = findUserByEmail(email);
+            
+            if (!user) {
+                user = {
+                    id: Date.now(),
+                    name: name,
+                    email: email,
+                    password: 'social_login_' + Date.now(),
+                    loginMethod: provider,
+                    healthInfo: {
+                        weight: 70,
+                        height: 175,
+                        age: 30,
+                        gender: 'not_specified'
+                    },
+                    createdAt: new Date().toISOString()
+                };
+                addUser(user);
+                
+                // Create user profile for social login
+                const userProfile = getDefaultUserProfile();
+                userProfile.name = name;
+                userProfile.email = email;
+                setUserProfile(userProfile);
+            }
+            
+            const db = JSON.parse(localStorage.getItem(DB_NAME));
+            db.lastLogin = new Date().toLocaleString();
+            localStorage.setItem(DB_NAME, JSON.stringify(db));
+            updateDatabaseInfo();
+            
+            setCurrentUser(user);
+            
+            showMessage('loginMessage', `Welcome ${user.name}! Logged in with ${provider}.`, 'success');
+            
+            setTimeout(() => {
+                showDashboard();
+            }, 1000);
+        }
+        
+    // Fonction pour calculer le métabolisme de base (BMR)
+    function calculateBMR(weight, height, age, gender) {
+        // Formule de Mifflin-St Jeor
+        if (gender === 'male') {
+            return 10 * weight + 6.25 * height - 5 * age + 5;
+        } else {
+            return 10 * weight + 6.25 * height - 5 * age - 161;
+        }
+    }
+
+    // Fonction pour calculer les besoins caloriques journaliers
+    function calculateDailyCalories(weight, height, age, gender, activityLevel) {
+        const bmr = calculateBMR(weight, height, age, gender);
+        
+        // Multiplicateurs d'activité
+        const activityMultipliers = {
+            'sedentary': 1.2,      // Peu ou pas d'exercice
+            'light': 1.375,        // Exercice léger 1-3 jours/semaine
+            'moderate': 1.55,      // Exercice modéré 3-5 jours/semaine
+            'active': 1.725,       // Exercice intense 6-7 jours/semaine
+            'athlete': 1.9         // Exercice très intense + travail physique
+        };
+        
+        const multiplier = activityMultipliers[activityLevel] || 1.2;
+        return Math.round(bmr * multiplier);
+    }
+
+    // Fonction pour mettre à jour le bilan calorique
+    function updateCalorieBalance() {
+        const userProfile = getUserProfile();
+        const currentUser = getCurrentUser();
+        
+        if (!userProfile || !currentUser) return;
+        
+        const weight = userProfile.weight;
+        const height = userProfile.height;
+        const age = userProfile.age;
+        const gender = currentUser.healthInfo.gender || 'male';
+        const activityLevel = userProfile.personalInfo.activityLevel || 'moderate';
+        
+        // Calculer les besoins caloriques journaliers
+        const dailyCalories = calculateDailyCalories(weight, height, age, gender, activityLevel);
+        
+        // Calculer les calories brûlées aujourd'hui (basé sur les entraînements)
+        const todayWorkouts = workouts.filter(w => w.date === "Aujourd'hui");
+        const burnedCalories = todayWorkouts.reduce((sum, w) => sum + w.calories, 0);
+        
+        // Calculer les calories consommées aujourd'hui
+        const consumedCalories = meals.reduce((sum, m) => sum + m.calories, 0);
+        
+        // Calculer le bilan
+        const balance = consumedCalories - (dailyCalories + burnedCalories);
+        
+        // Mettre à jour l'interface
+        document.getElementById('consumed').textContent = consumedCalories;
+        document.getElementById('burned').textContent = burnedCalories;
+        document.getElementById('balance').textContent = balance > 0 ? `+${balance}` : balance;
+        
+        // Changer la couleur selon le bilan
+        const balanceElement = document.getElementById('balance');
+        if (balance > 500) {
+            balanceElement.className = 'text-3xl font-bold text-red-500';
+        } else if (balance > 0) {
+            balanceElement.className = 'text-3xl font-bold text-orange-500';
+        } else if (balance === 0) {
+            balanceElement.className = 'text-3xl font-bold text-green-500';
+        } else {
+            balanceElement.className = 'text-3xl font-bold text-green-400';
+        }
+        
+        // Mettre à jour les autres métriques
+        document.getElementById('calBurned').textContent = burnedCalories;
+        document.getElementById('calProgress').style.width = `${Math.min((burnedCalories / 500) * 100, 100)}%`;
+    }
+
+    // Modifier la fonction showDashboard pour inclure le calcul du bilan
+    function showDashboard() {
+        document.getElementById('auth-section').style.display = 'none';
+        document.getElementById('dashboard-section').style.display = 'block';
+        
+        // Load user data into dashboard
+        const currentUser = getCurrentUser();
+        const userProfile = getUserProfile();
+        
+        if (currentUser) {
+            loadUserProfile(userProfile);
+            initCharts();
+            updateHeader(userProfile);
+            renderWorkouts();
+            renderMeals();
+            updateNutritionSummary();
+            updateCalorieBalance(); // Ajouter cette ligne
+            renderSocialLinks();
+            renderPersonalInfo();
+        }
+    }
+
+    // Modifier les fonctions qui affectent le bilan calorique
+    function addWorkout() {
+        const type = document.getElementById('workoutType').value;
+        const duration = document.getElementById('workoutDuration').value;
+        const calories = document.getElementById('workoutCalories').value;
+        
+        workouts.unshift({
+            id: workouts.length + 1,
+            type: type,
+            duration: parseInt(duration),
+            calories: parseInt(calories),
+            date: "Aujourd'hui",
+            color: 'from-blue-500 to-cyan-500'
+        });
+        
+        toggleAddWorkout();
+        renderWorkouts();
+        updateCalorieBalance(); // Mettre à jour le bilan
+        showNotification('Entraînement ajouté avec succès!', 'success');
+    }
+
+    function addMeal() {
+        const name = document.getElementById('mealName').value;
+        const calories = document.getElementById('mealCalories').value;
+        const protein = document.getElementById('mealProtein').value || 0;
+        const carbs = document.getElementById('mealCarbs').value || 0;
+        const fat = document.getElementById('mealFat').value || 0;
+        
+        if (name && calories) {
+            meals.push({
+                id: meals.length + 1,
+                name: name,
+                calories: parseInt(calories),
+                protein: parseInt(protein),
+                carbs: parseInt(carbs),
+                fat: parseInt(fat),
+                time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+            });
+            
+            document.getElementById('mealName').value = '';
+            document.getElementById('mealCalories').value = '';
+            document.getElementById('mealProtein').value = '';
+            document.getElementById('mealCarbs').value = '';
+            document.getElementById('mealFat').value = '';
+            
+            toggleAddMeal();
+            renderMeals();
+            updateNutritionSummary();
+            updateCalorieBalance(); // Mettre à jour le bilan
+            showNotification('Repas ajouté avec succès!', 'success');
+        }
+    }
+
+    // Modifier saveProfile pour recalculer le bilan
+    function saveProfile() {
+        const userProfile = getUserProfile();
+        
+        userProfile.name = document.getElementById('editName').value || userProfile.name;
+        userProfile.email = document.getElementById('editEmail').value || userProfile.email;
+        userProfile.height = parseInt(document.getElementById('editHeight').value) || userProfile.height;
+        userProfile.weight = parseInt(document.getElementById('editWeight').value) || userProfile.weight;
+        userProfile.age = parseInt(document.getElementById('editAge').value) || userProfile.age;
+        userProfile.chest = parseInt(document.getElementById('editChest').value) || userProfile.chest;
+        userProfile.waist = parseInt(document.getElementById('editWaist').value) || userProfile.waist;
+        userProfile.hips = parseInt(document.getElementById('editHips').value) || userProfile.hips;
+        userProfile.arms = parseInt(document.getElementById('editArms').value) || userProfile.arms;
+        userProfile.thighs = parseInt(document.getElementById('editThighs').value) || userProfile.thighs;
+        userProfile.calves = parseInt(document.getElementById('editCalves').value) || userProfile.calves;
+        userProfile.facebook = document.getElementById('editFacebook').value || '';
+        userProfile.instagram = document.getElementById('editInstagram').value || '';
+        userProfile.website = document.getElementById('editWebsite').value || '';
+        
+        setUserProfile(userProfile);
+        loadUserProfile(userProfile);
+        updateHeader(userProfile);
+        updateCalorieBalance(); // Mettre à jour le bilan
+        renderSocialLinks();
+        toggleEditProfile();
+        
+        showNotification('Profil mis à jour avec succès!', 'success');
+    }
+
+    // Modifier savePersonalInfo pour recalculer le bilan
+    function savePersonalInfo() {
+        const userProfile = getUserProfile();
+        
+        userProfile.personalInfo.lastName = document.getElementById('editPersonalName').value;
+        userProfile.personalInfo.firstName = document.getElementById('editPersonalFirstName').value;
+        userProfile.email = document.getElementById('editPersonalEmail').value;
+        userProfile.personalInfo.phone = document.getElementById('editPersonalPhone').value;
+        userProfile.personalInfo.city = document.getElementById('editPersonalCity').value;
+        userProfile.personalInfo.country = document.getElementById('editPersonalCountry').value;
+        userProfile.personalInfo.goal = document.getElementById('editPersonalGoal').value;
+        userProfile.personalInfo.activityLevel = document.getElementById('editPersonalActivity').value;
+        
+        userProfile.name = `${userProfile.personalInfo.firstName} ${userProfile.personalInfo.lastName}`.trim() || 'Utilisateur';
+        
+        setUserProfile(userProfile);
+        updateHeader(userProfile);
+        loadUserProfile(userProfile);
+        updateCalorieBalance(); // Mettre à jour le bilan
+        renderPersonalInfo();
+        toggleEditPersonalInfo();
+        
+        showNotification('Informations personnelles mises à jour avec succès!', 'success');
+    }
+
+    // Ajouter une fonction pour initialiser les données par défaut
+    function initializeDefaultData() {
+        // Données d'exemple pour les graphiques
+        if (!localStorage.getItem('fitnessData')) {
+            const fitnessData = {
+                caloriesWeekly: [450, 380, 520, 410, 490, 380, 420],
+                stepsWeekly: [9500, 8200, 11000, 9800, 10500, 7500, 8234]
+            };
+            localStorage.setItem('fitnessData', JSON.stringify(fitnessData));
+        }
+    }
+
+    // Modifier l'initialisation pour inclure les données par défaut
+    document.addEventListener('DOMContentLoaded', function() {
+        initDatabase();
+        initializeDefaultData(); // Ajouter cette ligne
+        
+        // Le reste du code d'initialisation reste le même...
+        // Check if user is already logged in
+        const currentUser = getCurrentUser();
+        if (currentUser) {
+            showDashboard();
+        } else {
+            document.getElementById('auth-section').style.display = 'flex';
+            document.getElementById('dashboard-section').style.display = 'none';
+        }
+        
+        // ... reste du code ...
+    });
+
+    </script>
+</body>
+</html>
